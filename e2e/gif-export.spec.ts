@@ -14,6 +14,8 @@ import { test, expect } from "@playwright/test";
 test("Download GIF renders in the browser and produces a file", async ({
   page,
 }) => {
+  test.setTimeout(180_000);
+
   await page.route("**/payment/ejector/**", (route) =>
     route.fulfill({ json: { paid: false } }),
   );

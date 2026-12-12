@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "@/test/msw/server";
-import { subscribeNewsletter, unsubscribeNewsletter } from "./newsletter";
+import {
+  subscribeNewsletter,
+  requestNewsletterUnsubscribeLink,
+} from "./newsletter";
 
 describe("subscribeNewsletter", () => {
   it("posts a subscribeNewsletter mutation with email/source/language", async () => {
@@ -38,9 +41,9 @@ describe("subscribeNewsletter", () => {
       ),
     );
 
-    await expect(
-      subscribeNewsletter("test@example.com", "en"),
-    ).rejects.toThrow("Email already subscribed");
+    await expect(subscribeNewsletter("test@example.com", "en")).rejects.toThrow(
+      "Email already subscribed",
+    );
   });
 
   it("rejects on HTTP error", async () => {
@@ -48,14 +51,14 @@ describe("subscribeNewsletter", () => {
       http.post("*/graphql", () => HttpResponse.json({}, { status: 500 })),
     );
 
-    await expect(
-      subscribeNewsletter("test@example.com", "en"),
-    ).rejects.toThrow("GraphQL HTTP 500");
+    await expect(subscribeNewsletter("test@example.com", "en")).rejects.toThrow(
+      "GraphQL HTTP 500",
+    );
   });
 });
 
-describe("unsubscribeNewsletter", () => {
-  it("posts an unsubscribeNewsletter mutation with the email", async () => {
+describe("requestNewsletterUnsubscribeLink", () => {
+  it("requests a confirmation link for the submitted address", async () => {
     let capturedBody: {
       query: string;
       variables: Record<string, unknown>;
@@ -64,19 +67,22 @@ describe("unsubscribeNewsletter", () => {
       http.post("*/graphql", async ({ request }) => {
         capturedBody = (await request.json()) as typeof capturedBody;
         return HttpResponse.json({
-          data: { unsubscribeNewsletter: { id: "1" } },
+          data: { requestNewsletterUnsubscribeLink: true },
         });
       }),
     );
 
     await expect(
-      unsubscribeNewsletter("test@example.com"),
+      requestNewsletterUnsubscribeLink("test@example.com"),
     ).resolves.toBeUndefined();
 
     expect(capturedBody).not.toBeNull();
-    expect(capturedBody!.query).toContain("unsubscribeNewsletter");
+    expect(capturedBody!.query).toContain(
+      "requestNewsletterUnsubscribeLink(email: $email)",
+    );
+    expect(capturedBody!.query).not.toContain("unsubscribeNewsletter(");
     expect(capturedBody!.variables).toEqual({
-      input: { email: "test@example.com" },
+      email: "test@example.com",
     });
   });
 
@@ -87,8 +93,15 @@ describe("unsubscribeNewsletter", () => {
       ),
     );
 
-    await expect(unsubscribeNewsletter("test@example.com")).rejects.toThrow(
-      "Not subscribed",
-    );
+    await expect(
+      requestNewsletterUnsubscribeLink("test@example.com"),
+    ).rejects.toThrow("Not subscribed");
+  });
+
+  it("treats a missing confirmation as a failed request", async () => {
+    server.use(http.post("*/graphql", () => HttpResponse.json({ data: null })));
+    await expect(
+      requestNewsletterUnsubscribeLink("test@example.com"),
+    ).rejects.toThrow();
   });
 });

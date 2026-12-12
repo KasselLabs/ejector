@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -24,6 +25,25 @@ function Probe() {
 }
 
 describe("PaymentProvider", () => {
+  it("requests one initial status during Strict Mode effect replay", async () => {
+    let checks = 0;
+    server.use(
+      http.get("*/payment/ejector/:code/paid", () => {
+        checks++;
+        return HttpResponse.json({ paid: true, dollarValue: 5 });
+      }),
+    );
+    render(
+      <StrictMode>
+        <PaymentProvider>
+          <Probe />
+        </PaymentProvider>
+      </StrictMode>,
+    );
+    await screen.findByText("paid:true tier:full-hd");
+    expect(checks).toBe(1);
+  });
+
   it("restores a paid session from the backend", async () => {
     server.use(
       http.get("*/payment/ejector/:code/paid", () =>

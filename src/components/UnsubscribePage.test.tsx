@@ -27,32 +27,37 @@ function renderPage(email: string | null) {
 describe("UnsubscribePage", () => {
   it("prefills the email input from the ?email= query param", () => {
     renderPage("test@example.com");
-    expect(
-      screen.getByLabelText("Your email", { exact: false }),
-    ).toHaveValue("test@example.com");
+    expect(screen.getByLabelText("Your email", { exact: false })).toHaveValue(
+      "test@example.com",
+    );
   });
 
   it("renders an empty input when there is no ?email= query param", () => {
     renderPage(null);
-    expect(
-      screen.getByLabelText("Your email", { exact: false }),
-    ).toHaveValue("");
+    expect(screen.getByLabelText("Your email", { exact: false })).toHaveValue(
+      "",
+    );
   });
 
-  it("shows a success message after unsubscribing", async () => {
+  it("only asks for confirmation after the user submits", async () => {
     server.use(
       http.post("*/graphql", () =>
-        HttpResponse.json({ data: { unsubscribeNewsletter: { id: "1" } } }),
+        HttpResponse.json({ data: { requestNewsletterUnsubscribeLink: true } }),
       ),
     );
     const user = userEvent.setup();
     renderPage("test@example.com");
 
-    await user.click(screen.getByRole("button", { name: "Unsubscribe" }));
+    await user.click(screen.getByRole("button", { name: "Email me a link" }));
 
     expect(
-      await screen.findByText("You have been unsubscribed"),
+      await screen.findByText(
+        "Check your inbox and open the link to finish unsubscribing.",
+      ),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText("You have been unsubscribed"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows an inline error message when the request fails", async () => {
@@ -64,7 +69,7 @@ describe("UnsubscribePage", () => {
     const user = userEvent.setup();
     renderPage("test@example.com");
 
-    await user.click(screen.getByRole("button", { name: "Unsubscribe" }));
+    await user.click(screen.getByRole("button", { name: "Email me a link" }));
 
     expect(
       await screen.findByText("Something went wrong. Please try again."),
