@@ -5,6 +5,11 @@
 - **No Strapi backend, no monorepo, no Apollo.** Single Next.js 16 app.
   The app uses payment-backend (paid status, checkout, delivery and render
   jobs), the payment-frontend iframe, and admin.kassellabs.io GraphQL (newsletter).
+- **Newsletter preferences.** Legacy `/unsubscribe?email=…` links prefill
+  the form. On explicit submission, request a confirmation link with
+  `requestNewsletterUnsubscribeLink`. The recipient completes the change on
+  Kassel Labs using the credential from the email. Keep the English and
+  Brazilian Portuguese prompts aligned.
 - **Rendering defaults to the browser.** `@remotion/player` previews the
   animation, `@remotion/web-renderer` exports MP4, and gifenc exports GIF.
   The browser uploads the exact paid MP4 Blob directly to object storage for

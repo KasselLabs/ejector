@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import type { PaidTier } from "@/types";
@@ -94,7 +95,12 @@ export function PaymentProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Strict Mode replays mount effects. Restore once per provider and leave
+  // explicit refreshes after checkout independent of the initial request.
+  const requestedInitialStatus = useRef(false);
   useEffect(() => {
+    if (requestedInitialStatus.current) return;
+    requestedInitialStatus.current = true;
     // set-state-in-effect is a false positive here: refresh() only calls
     // setState in the async continuation after `await fetchPaidStatus`,
     // never synchronously during the effect body.

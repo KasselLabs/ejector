@@ -31,7 +31,7 @@ template) and is read once in `src/lib/config.ts`.
 | --- | --- | --- |
 | `NEXT_PUBLIC_PAYMENT_PAGE_URL` | Origin of the payment-frontend app embedded as an iframe for checkout, and the only origin `postMessage` payment-success events are trusted from. | `https://payment.kassellabs.io` |
 | `NEXT_PUBLIC_PAYMENT_API_URL` | Base URL of payment-backend for paid status, MP4 delivery, and server render jobs. Set it to `https://api.payment.kassellabs.io` in production. | `""` (same-origin) |
-| `NEXT_PUBLIC_ADMIN_GRAPHQL_URL` | GraphQL endpoint on `admin.kassellabs.io` used for newsletter subscribe/unsubscribe. | `https://admin.kassellabs.io/graphql` |
+| `NEXT_PUBLIC_ADMIN_GRAPHQL_URL` | GraphQL endpoint on `admin.kassellabs.io` used for newsletter signup and unsubscribe confirmation requests. | `https://admin.kassellabs.io/graphql` |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics measurement ID. Tracking is a no-op when unset. | `""` (disabled) |
 
 ## Scripts
